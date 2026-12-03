@@ -280,6 +280,14 @@ def test_legacy_fixture_output_is_byte_identical_to_main(loader):
     assert len(golden) > 50
     for name, args, want in golden:
         got = json.loads(json.dumps(fn[name](loader, **args), sort_keys=True))
+        # ISC-72 (2026-12-02) added notices and untrusted_fields to every
+        # success meta; everything else must still match main exactly.
+        meta = got.get("meta", {})
+        assert "notices" in meta, (name, args)
+        for key in ("notices", "untrusted_fields"):
+            meta.pop(key, None)
+        if not meta and "meta" not in want:
+            got.pop("meta", None)
         assert got == want, (name, args)
 
 

@@ -22,12 +22,48 @@ class ErrorCode(str, Enum):
     DATA_CORRUPT = "data_corrupt"
 
 
+# Keys whose values are free text written outside TIP: CVE names and
+# descriptions come from CNAs, KEV vendor, product and action text from
+# CISA, and entity names from MITRE. A client treats them as data.
+UNTRUSTED_KEYS = frozenset({
+    "name", "description", "required_action", "vendor_project", "product", "vendor",
+})
+
+# Attribution the upstream terms ask for, carried on every success.
+NOTICES = {
+    "mitre": (
+        "ATT&CK, D3FEND, CWE, CAPEC and CVE content: © The MITRE Corporation. "
+        "This work is reproduced and distributed with the permission of The MITRE Corporation. "
+        "Terms: https://attack.mitre.org/resources/legal-and-branding/terms-of-use/"
+    ),
+    "nvd": "This product uses the NVD API but is not endorsed or certified by the NVD.",
+    "epss": "EPSS scores: FIRST (Forum of Incident Response and Security Teams), https://www.first.org/epss/",
+    "kev": "Known Exploited Vulnerabilities and Vulnrichment SSVC: CISA.",
+}
+
+
+def _untrusted_keys(value: Any, found: set) -> None:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key in UNTRUSTED_KEYS and isinstance(item, str):
+                found.add(key)
+            _untrusted_keys(item, found)
+    elif isinstance(value, list):
+        for item in value:
+            _untrusted_keys(item, found)
+
+
 def ok_response(data: Any, meta: Optional[dict] = None) -> dict:
-    """Build a success envelope."""
-    out: dict = {"ok": True, "data": data}
-    if meta is not None:
-        out["meta"] = meta
-    return out
+    """Build a success envelope. Its meta always carries the upstream
+    notices and, when the data holds third-party text, the names of the
+    fields that hold it (``untrusted_fields``)."""
+    out_meta: dict = dict(meta) if meta else {}
+    found: set = set()
+    _untrusted_keys(data, found)
+    if found:
+        out_meta["untrusted_fields"] = sorted(found)
+    out_meta["notices"] = NOTICES
+    return {"ok": True, "data": data, "meta": out_meta}
 
 
 def error_response(
