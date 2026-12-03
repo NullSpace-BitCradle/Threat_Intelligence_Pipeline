@@ -721,3 +721,15 @@ def test_each_kev_change_field_alone_is_an_event(field, value):
     after = json.loads(json.dumps(BASE_KEV))
     after["CVE-2024-0006"][field] = value
     assert _one(_events({"kev": BASE_KEV}, {"kev": after}), "kev_changed")["cve"] == "CVE-2024-0006"
+
+
+def test_site_describes_kev_changed_with_both_values():
+    """ISC-77: the feed line names each changed value, before and after."""
+    import re
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "docs" / "js" / "watch.js").read_text(encoding="utf-8")
+    body = re.search(r"case 'kev_changed':(.*?)case '", js, re.S).group(1)
+    for field, words in (("ransomware", "ransomware use"), ("due_date", "due date")):
+        assert f"'{words} '" in body, words
+        assert f"b.{field}" in body and f"a.{field}" in body, field
+    assert "return 'KEV entry changed'" in body
