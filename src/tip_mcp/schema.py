@@ -61,7 +61,7 @@ def ok_response(data: Any, meta: Optional[dict] = None) -> dict:
     found: set = set()
     _untrusted_keys(data, found)
     out_meta["untrusted_fields"] = sorted(found)
-    out_meta["notices"] = NOTICES
+    out_meta["notices"] = dict(NOTICES)
     return {"ok": True, "data": data, "meta": out_meta}
 
 
@@ -76,4 +76,4 @@ def error_response(
     err: dict = {"code": code_value, "message": message}
     if hint is not None:
         err["hint"] = hint
-    return {"ok": False, "error": err, "meta": {"untrusted_fields": [], "notices": NOTICES}}
+    return {"ok": False, "error": err, "meta": {"untrusted_fields": [], "notices": dict(NOTICES)}}

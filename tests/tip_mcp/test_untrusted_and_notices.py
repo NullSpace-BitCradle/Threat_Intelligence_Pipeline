@@ -72,3 +72,13 @@ def test_named_fields_exist_in_real_tool_output():
     blob = json.dumps(resp["data"])
     for field in resp["meta"].get("untrusted_fields", []):
         assert f'"{field}":' in blob, field
+
+
+def test_a_caller_editing_one_response_cannot_change_the_next():
+    first = ok_response({})
+    first["meta"]["notices"].pop("nvd")
+    assert "nvd" in ok_response({})["meta"]["notices"]
+    from tip_mcp.schema import ErrorCode, error_response
+    err = error_response(ErrorCode.NOT_FOUND, "x")
+    err["meta"]["notices"].clear()
+    assert error_response(ErrorCode.NOT_FOUND, "x")["meta"]["notices"] == schema.NOTICES
