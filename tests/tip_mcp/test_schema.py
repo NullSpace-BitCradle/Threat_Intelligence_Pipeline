@@ -18,7 +18,8 @@ def test_ok_response_accepts_meta():
 def test_ok_response_meta_without_caller_meta_is_notices_only():
     # ISC-72: every success carries the notices, even with no caller meta.
     resp = ok_response({"x": 1})
-    assert set(resp["meta"]) == {"notices"}
+    assert set(resp["meta"]) == {"notices", "untrusted_fields"}
+    assert resp["meta"]["untrusted_fields"] == []
 
 
 def test_error_response_has_ok_false_and_code():

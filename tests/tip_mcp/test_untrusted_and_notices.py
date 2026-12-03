@@ -15,9 +15,24 @@ def test_meta_names_the_third_party_fields_present():
     assert meta["untrusted_fields"] == ["description", "name"]
 
 
-def test_meta_omits_untrusted_fields_when_none_present():
+def test_meta_untrusted_fields_is_empty_when_none_present():
     meta = ok_response({"id": "CVE-2026-0001", "kev": True})["meta"]
-    assert "untrusted_fields" not in meta
+    assert meta["untrusted_fields"] == []
+
+
+def test_error_meta_carries_the_same_keys():
+    from tip_mcp.schema import ErrorCode, error_response
+    meta = error_response(ErrorCode.NOT_FOUND, "missing")["meta"]
+    assert meta["untrusted_fields"] == [] and meta["notices"] == schema.NOTICES
+
+
+def test_every_tool_response_carries_both_keys():
+    """A not-found lookup and an empty change filter both carry the meta."""
+    pytest.importorskip("mcp")
+    from tip_mcp import server
+    for resp in (server.lookup_entity("CVE-1900-0001"),
+                 server.recent_changes(entity_id="no-such-entity-zzz")):
+        assert set(resp["meta"]) >= {"untrusted_fields", "notices"}, resp
 
 
 def test_kev_text_fields_are_untrusted():

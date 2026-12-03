@@ -55,13 +55,12 @@ def _untrusted_keys(value: Any, found: set) -> None:
 
 def ok_response(data: Any, meta: Optional[dict] = None) -> dict:
     """Build a success envelope. Its meta always carries the upstream
-    notices and, when the data holds third-party text, the names of the
-    fields that hold it (``untrusted_fields``)."""
+    notices and ``untrusted_fields``: the names of the fields in this
+    response that hold third-party text, empty when there are none."""
     out_meta: dict = dict(meta) if meta else {}
     found: set = set()
     _untrusted_keys(data, found)
-    if found:
-        out_meta["untrusted_fields"] = sorted(found)
+    out_meta["untrusted_fields"] = sorted(found)
     out_meta["notices"] = NOTICES
     return {"ok": True, "data": data, "meta": out_meta}
 
@@ -71,9 +70,10 @@ def error_response(
     message: str,
     hint: Optional[str] = None,
 ) -> dict:
-    """Build an error envelope."""
+    """Build an error envelope. Its meta carries the same keys as a
+    success: TIP writes the message and hint, so no field is third-party."""
     code_value = code.value if isinstance(code, ErrorCode) else str(code)
     err: dict = {"code": code_value, "message": message}
     if hint is not None:
         err["hint"] = hint
-    return {"ok": False, "error": err}
+    return {"ok": False, "error": err, "meta": {"untrusted_fields": [], "notices": NOTICES}}

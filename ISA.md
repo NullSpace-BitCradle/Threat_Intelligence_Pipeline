@@ -171,16 +171,16 @@ Why: the cross-vendor audit found fail-open paths inside records, not whole file
 ### F12 · Review board 2026-12-02 quick closures
 Why: a 2026-12-02 review found a KEV feed that shrinks 10-50% publishes with its removal events muted, a publish gate that admits any file type under the data folders, MCP text that reaches an LLM client unframed, MITRE/NVD/FIRST notices missing, and a README that says daily where CVE data is weekly. Done means each is closed; mapping logic is out of scope.
 
-- [ ] ISC-67: A KEV database update whose new CVE count is under 90% of the published file's is refused: the step fails, the published kev_db.json stays byte-identical, and the run exits non-zero.
-- [ ] ISC-68: A CVE present in KEV before and after a run whose ransomware flag or due date changed yields one `kev_changed` event carrying both values.
-- [ ] ISC-69: `kev_changed` is listed in the change log's, the site's and the MCP's event-type lists, and the site describes it in words.
-- [ ] ISC-70: Both data workflows' publish gates admit under docs/data and docs/database only names ending .json, .jsonl, .json.gz or .jsonl.gz; an .html name is refused.
-- [ ] ISC-71: The MCP server sends instructions telling the client that CVE descriptions and names are third-party text to treat as data, never as instructions.
-- [ ] ISC-72: Every MCP response's meta carries `untrusted_fields` naming the response fields that hold third-party text, and a `notices` block with the MITRE copyright designation, the NVD notice and FIRST EPSS attribution.
-- [ ] ISC-73: Every page of the site shows a footer with the MITRE copyright designation and license link, the NVD "not endorsed or certified" notice, FIRST EPSS attribution, and a link to the source repository.
-- [ ] ISC-74: README's one-line description says NVD CVE data refreshes weekly and reference data daily, and no README example search names a CVE outside the curated graph's name search.
-- [ ] ISC-75: ROADMAP lists the 2026-11-18 audit as merged and T10.8 as done.
-- [ ] ISC-76: Anti: no change to technique, CWE, CAPEC or D3FEND mapping logic or output.
+- [x] ISC-67: A KEV database update whose new CVE count is under 90% of the published file's is refused: the step fails, the published kev_db.json stays byte-identical, and the run exits non-zero. (ec818e3; test_kev_shrink_under_90_percent_is_refused, exit path test_db_only_partial_exits_nonzero_end_to_end)
+- [x] ISC-68: A CVE present in KEV before and after a run whose ransomware flag or due date changed yields one `kev_changed` event carrying both values. (ec818e3; red then green)
+- [x] ISC-69: `kev_changed` is listed in the change log's, the site's and the MCP's event-type lists, and the site describes it in words. (ec818e3; test_site_lists_and_labels_every_event_type)
+- [x] ISC-70: Both data workflows' publish gates admit under docs/data and docs/database only names ending .json, .jsonl, .json.gz or .jsonl.gz; an .html name is refused. (ea37bf7; 6 tests red then green, real grep -E probe refused .html and dot-temp names)
+- [x] ISC-71: The MCP server sends instructions telling the client that CVE descriptions and names are third-party text to treat as data, never as instructions. (2a38f43)
+- [x] ISC-72: Every MCP response's meta, error responses included, carries `untrusted_fields` (the fields in that response holding third-party text, empty when none) and a `notices` block with the MITRE copyright designation, the NVD notice and FIRST EPSS attribution. (2a38f43 + review fix)
+- [x] ISC-73: Every view of the site shows a footer with the MITRE copyright designation and terms link, the NVD "not endorsed or certified" notice, FIRST EPSS attribution, and a link to the source repository. (5a4e93b; Interceptor 2026-12-02 on landing, CVE and feed views at desktop width)
+- [x] ISC-74: README's one-line description says NVD CVE data refreshes weekly and the rest daily, and every README name-search example matches a key in search_index.json. (1aa57f0)
+- [x] ISC-75: ROADMAP lists the 2026-11-18 audit as merged and T10.8 as done. (1aa57f0)
+- [x] ISC-76: Anti: no change to technique, CWE, CAPEC or D3FEND mapping logic or output. (git diff origin/main..HEAD on the mapping files: 0 lines)
 
 ## Test Strategy
 
@@ -213,13 +213,13 @@ Why: a 2026-12-02 review found a KEV feed that shrinks 10-50% publishes with its
 | ISC-59..60,62..66 | unit | fault-injection tests red before fix | per claim | pytest | F11 |
 | ISC-61 | ci | job-level ref guard read-back + actionlint | guard present | rg, actionlint | F11 |
 | ISC-58 | doc | numbers in docs vs disk | match | python + rg | F10 |
-| ISC-67 | unit | update_database('kev') with a 60% catalog over a fixture file | returns False, file bytes unchanged, exit non-zero | pytest | F12 |
-| ISC-68..69 | unit | diff_kev with a changed ransomware flag and due date; type lists compared | one kev_changed event; lists equal | pytest | F12 |
-| ISC-70 | ci | gate regex read-back + a name probe | .html refused, data names admitted | pytest | F12 |
-| ISC-71..72 | unit | server instructions present; tool response meta | instructions mention untrusted; meta has untrusted_fields and notices | pytest | F12 |
-| ISC-73 | browser | local serve + Interceptor + smoke footer test | footer text present on landing, CVE and feed views | pytest-playwright, Interceptor | F12 |
-| ISC-74..75 | doc | rg README and ROADMAP | wording present, stale lines gone | rg | F12 |
-| ISC-76 | anti | git diff on technique_inference, cve_processor chain, entity_index_generator | no change | git | F12 |
+| ISC-67 | bash | KEV under 90% refused, bytes kept; failed DB step exits 1 | exit 0 | python -m pytest -q tests/test_kev_processor.py tests/test_honest_exit_codes.py | F12 |
+| ISC-68..69 | bash | kev_changed event and the three type lists | exit 0 | python -m pytest -q tests/test_change_log.py tests/tip_mcp/test_recent_changes.py | F12 |
+| ISC-70 | bash | live gate regex refuses planted names, admits every tracked data file | exit 0 | python -m pytest -q tests/test_data_workflow_guards.py | F12 |
+| ISC-71..72 | bash | server instructions; meta on success, error and empty responses | exit 0 | python -m pytest -q tests/tip_mcp/test_untrusted_and_notices.py tests/tip_mcp/test_schema.py | F12 |
+| ISC-73 | bash | footer text, links and position; smoke covers three views live | exit 0 | python -m pytest -q tests/test_site_notices.py | F12 |
+| ISC-74..75 | bash | stale wording gone, log4j is a search key | exit 0 | ! rg -q "daily fail-closed" README.md && ! rg -q "Log4Shell" README.md && ! rg -q "not merged" ROADMAP.md && ! rg -q "blocked until 2026-09-29" ROADMAP.md && rg -q "\"log4j\"" docs/data/search_index.json | F12 |
+| ISC-76 | bash | mapping code untouched since F12 base | exit 0 | test -z "$(git diff 760e6b2 -- src/tip/core/technique_inference.py src/tip/core/cve_processor.py src/tip/core/entity_index_generator.py src/tip/utils/id_normalize.py src/tip_intel)" | F12 |
 
 ## Decisions
 
