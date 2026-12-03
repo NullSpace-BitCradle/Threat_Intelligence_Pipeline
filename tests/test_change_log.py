@@ -733,3 +733,21 @@ def test_site_describes_kev_changed_with_both_values():
         assert f"'{words} '" in body, words
         assert f"b.{field}" in body and f"a.{field}" in body, field
     assert "return 'KEV entry changed'" in body
+
+
+def _kc(before_due, after_due, after_added="2024-01-01"):
+    return {"date": DAY, "type": "kev_changed", "cve": "CVE-2024-0007",
+            "before": {"date_added": "2024-01-01", "due_date": before_due, "ransomware": "Unknown"},
+            "after": {"date_added": after_added, "due_date": after_due, "ransomware": "Unknown"}}
+
+
+def test_same_day_kev_round_trip_leaves_no_event():
+    merged = cl.merge_events([_kc("2026-12-10", "2026-12-17")], [_kc("2026-12-17", "2026-12-10")], DAY)
+    assert merged == []
+
+
+def test_same_day_round_trip_with_only_untracked_change_leaves_no_event():
+    """ISC-77: a kev_changed with no tracked change would render empty."""
+    merged = cl.merge_events([_kc("2026-12-10", "2026-12-17")],
+                             [_kc("2026-12-17", "2026-12-10", after_added="2024-01-02")], DAY)
+    assert merged == []
