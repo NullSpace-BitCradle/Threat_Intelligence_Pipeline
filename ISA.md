@@ -2,7 +2,7 @@
 task: "Fix every 2026-09-26 review finding and ship recommended improvements"
 slug: 20260926-112500_tip-review-remediation
 project: Threat_Intelligence_Pipeline
-phase: complete
+phase: learn
 progress: 66/66
 started: 2026-09-26T18:25:00Z
 updated: 2026-09-26T18:25:00Z
@@ -12,6 +12,9 @@ principal_stated_goal_signal: 2
 principal_stated_goal_locked: 2026-09-26T18:09:00Z
 context_sufficient: true
 interview_invoked: true
+iteration: 2
+resumed_at: 2026-12-03T00:45:38.542Z
+resumed_from_phase: complete
 ---
 
 ## Problem
@@ -176,7 +179,7 @@ Why: a 2026-12-02 review found a KEV feed that shrinks 10-50% publishes with its
 - [x] ISC-69: `kev_changed` is listed in the change log's, the site's and the MCP's event-type lists, and the site describes it in words. (ec818e3; test_site_lists_and_labels_every_event_type)
 - [x] ISC-70: Both data workflows' publish gates admit under docs/data and docs/database only names ending .json, .jsonl, .json.gz or .jsonl.gz; an .html name is refused. (ea37bf7; 6 tests red then green, real grep -E probe refused .html and dot-temp names)
 - [x] ISC-71: The MCP server sends instructions telling the client that CVE descriptions and names are third-party text to treat as data, never as instructions. (2a38f43)
-- [x] ISC-72: Every response a TIP tool builds, error envelopes included, carries in its meta `untrusted_fields` (the fields in that response holding third-party text, empty when none) and a `notices` block with the MITRE copyright designation, the NVD notice and FIRST EPSS attribution; each response gets its own copy of the notices. (2a38f43, 2b8be44, 291bda3; test_error_meta_carries_the_same_keys, test_every_tool_response_carries_both_keys, test_a_caller_editing_one_response_cannot_change_the_next; 998 passed)
+- [x] ISC-72: Every response a TIP tool builds, error envelopes included, carries in its meta `untrusted_fields` (the fields in that response holding third-party text, empty when none) and a `notices` block with the MITRE copyright designation, the NVD notice and FIRST EPSS attribution; each response gets its own copy of the notices. (2a38f43, 2b8be44, 291bda3; test_error_meta_carries_the_same_keys, test_every_tool_response_carries_both_keys, test_a_caller_editing_one_response_cannot_change_the_next; checker found lookup_entity's camelCase kev_detail keys unnamed, fixed with test_kev_cve_lookup_names_every_kev_text_field on CVE-2024-3400; 1004 passed)
 - [x] ISC-73: Every view of the site shows a footer with the MITRE copyright designation and terms link, the NVD "not endorsed or certified" notice, FIRST EPSS attribution, and a link to the source repository. (5a4e93b; Interceptor 2026-12-02 on landing, CVE and feed views at desktop width)
 - [x] ISC-74: README's one-line description says NVD CVE data refreshes weekly and the rest daily, and every README name-search example matches a key in search_index.json. (1aa57f0)
 - [x] ISC-75: ROADMAP lists the 2026-11-18 audit as merged and T10.8 as done. (1aa57f0)
@@ -246,6 +249,7 @@ Why: a 2026-12-02 review found a KEV feed that shrinks 10-50% publishes with its
 - 2026-12-02 17:30: F12 added on the principal's go. The KEV shrink threshold reuses change_log.BASELINE_RATIO (0.9), so the refusal and the removal-event guard agree; a KEV refusal fails the whole run under the current all-or-nothing topology, accepted as fail-closed until a per-source hold exists.
 - 2026-12-02 17:50: ISC-72 covers envelopes TIP builds. An argument the MCP SDK rejects before a tool runs gets the SDK's own protocol error, which TIP never sees and which holds no third-party text; the server instructions still apply to it. Each response gets its own copy of the notices, so a caller editing one cannot change the next.
 - 2026-12-02 17:30: found while setting up tests, not fixed here: Dependabot PR #68 recompiled requirements-dev.txt without the Windows-only `colorama` pin, so `pip install --require-hashes -r requirements-dev.txt` fails on Windows. Recorded in Remaining Work.
+- D-auto-2026-12-03T00:45:38.542Z: Auto-resumed from complete to learn at 2026-12-03T00:45:38.542Z — iteration 2
 
 ## Learning
 

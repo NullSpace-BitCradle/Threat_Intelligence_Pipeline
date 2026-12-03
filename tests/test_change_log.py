@@ -714,3 +714,10 @@ def test_snapshot_failure_means_no_events_not_a_red_run(orch, monkeypatch):
 def test_summary_without_a_snapshot_has_no_changes_key(orch):
     o, _paths_, log = orch
     assert "changes" not in o._create_summary()
+
+
+@pytest.mark.parametrize("field, value", [("knownRansomwareCampaignUse", "Known"), ("dueDate", "2024-03-01")])
+def test_each_kev_change_field_alone_is_an_event(field, value):
+    after = json.loads(json.dumps(BASE_KEV))
+    after["CVE-2024-0006"][field] = value
+    assert _one(_events({"kev": BASE_KEV}, {"kev": after}), "kev_changed")["cve"] == "CVE-2024-0006"

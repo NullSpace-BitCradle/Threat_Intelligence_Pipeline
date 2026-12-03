@@ -27,6 +27,8 @@ class ErrorCode(str, Enum):
 # CISA, and entity names from MITRE. A client treats them as data.
 UNTRUSTED_KEYS = frozenset({
     "name", "description", "required_action", "vendor_project", "product", "vendor",
+    # Raw CISA KEV keys, as lookup_entity's kev_detail passes them through.
+    "requiredAction", "vendorProject", "vulnerabilityName", "shortDescription", "notes",
 })
 
 # Attribution the upstream terms ask for, carried on every success.

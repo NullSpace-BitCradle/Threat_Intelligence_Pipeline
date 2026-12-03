@@ -82,3 +82,22 @@ def test_a_caller_editing_one_response_cannot_change_the_next():
     err = error_response(ErrorCode.NOT_FOUND, "x")
     err["meta"]["notices"].clear()
     assert error_response(ErrorCode.NOT_FOUND, "x")["meta"]["notices"] == schema.NOTICES
+
+
+def test_raw_kev_keys_are_untrusted():
+    """lookup_entity's kev_detail carries CISA text under camelCase keys."""
+    meta = ok_response({"kev_detail": {"requiredAction": "a", "vendorProject": "b", "product": "c",
+                                       "dueDate": "2026-01-01"}})["meta"]
+    assert meta["untrusted_fields"] == ["product", "requiredAction", "vendorProject"]
+
+
+def test_kev_cve_lookup_names_every_kev_text_field():
+    pytest.importorskip("mcp")
+    from tip_mcp import server
+    resp = server.lookup_entity("CVE-2024-3400")
+    if not resp["ok"] or not resp["data"].get("kev_detail"):
+        pytest.skip("CVE-2024-3400 KEV detail not available in this checkout")
+    named = set(resp["meta"]["untrusted_fields"])
+    for key, value in resp["data"]["kev_detail"].items():
+        if key not in ("dateAdded", "dueDate", "knownRansomwareCampaignUse"):
+            assert key in named, key

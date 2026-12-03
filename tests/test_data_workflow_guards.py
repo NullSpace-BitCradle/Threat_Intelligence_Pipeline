@@ -412,3 +412,17 @@ def test_publish_gate_admits_every_tracked_data_file(name):
     pattern = _gate_pattern(name)
     for path in tracked + ["lastUpdate.txt"]:
         assert pattern.search(path), path
+
+
+@pytest.mark.parametrize("name", DATA_WORKFLOWS)
+def test_publish_gate_admits_every_configured_output(name):
+    """A new output path in config.json must fit the gate before it ships."""
+    cfg = json.loads((WORKFLOWS.parents[1] / "config.json").read_text())
+    paths = [v[k] for v in cfg["database"].values() if isinstance(v, dict)
+             for k in ("file", "state_file") if k in v]
+    paths += [p for p in cfg["files"].values() if p.startswith("docs/")]
+    paths += ["docs/database/CVE-2026.jsonl.gz"]
+    pattern = _gate_pattern(name)
+    for path in paths:
+        if path.startswith(("docs/data/", "docs/database/")) and "." in path.rsplit("/", 1)[1]:
+            assert pattern.search(path), path
