@@ -224,6 +224,10 @@ Why: a 2026-12-02 review found a KEV feed that shrinks 10-50% publishes with its
 | ISC-74..75 | bash | stale wording gone, log4j is a search key | exit 0 | ! rg -q "daily fail-closed" README.md && ! rg -q "Log4Shell" README.md && ! rg -q "not merged" ROADMAP.md && ! rg -q "blocked until 2026-09-29" ROADMAP.md && rg -q "\"log4j\"" docs/data/search_index.json | F12 |
 | ISC-76 | bash | mapping code untouched since F12 base | exit 0 | test -z "$(git diff 760e6b2 -- src/tip/core/technique_inference.py src/tip/core/cve_processor.py src/tip/core/entity_index_generator.py src/tip/utils/id_normalize.py src/tip_intel)" | F12 |
 
+## Status
+
+- acceptance: pass 2026-12-02 F12 site footer and kev_changed filter, fresh agent via Interceptor on local serve vs live at desktop (2560 px) and an approximate phone width (501 px); only differences are the intended footer and filter option; captures in the session's Interceptor screenshots folder (not committed)
+
 ## Decisions
 
 - 2026-09-26 11:20: urgent restore landed on main as 169c6ef before this ISA: vulnrichment_db.json restored from 27edc17 and merged with the 299 entries rebuilt 09-26 (2567 total); `Run CVE Pipeline` disabled until this PR merges. Principal chose restore + pause.
