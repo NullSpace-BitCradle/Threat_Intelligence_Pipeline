@@ -281,7 +281,7 @@ def test_pipeline_code_never_holds_a_write_token(name):
     assert "grep -qv" not in apply  # SIGPIPE under pipefail reads as no match
     assert apply.index("git apply") < apply.index("git diff --cached --no-renames --raw")
     assert apply.index("^(rename|copy) (from|to|old|new) ") < apply.index("git apply")
-    assert "^docs/(data|database)/[^./][^/]*$" in apply
+    assert r"^docs/(data|database)/[^./][^/]*\.jsonl?(\.gz)?$" in apply
     # --include matches a rename's new name only: what got staged is checked too.
     assert apply.index("git apply") < apply.index("git diff --cached --no-renames --name-only")
 
@@ -373,3 +373,42 @@ def test_commit_step_stages_the_change_log(name):
     step = (WORKFLOWS / name).read_text().split("- name: Commit and push if data changed", 1)[1]
     assert "git add docs/data docs/database lastUpdate.txt" in step
     assert "git diff --cached --quiet -- docs/data docs/database" in step
+
+
+# ISC-70: the publish gate admits only data file types, so a planted page
+# (an .html under docs/data) can never ride a data patch onto Pages.
+_GATE_RE = re.compile(r"grep -vE '([^']+)'")
+
+
+def _gate_pattern(name):
+    apply = _step((WORKFLOWS / name).read_text(), "Apply data changes")
+    line = next(l for l in apply.splitlines() if "--name-only" in l)
+    return re.compile(_GATE_RE.search(line).group(1))
+
+
+@pytest.mark.parametrize("name", DATA_WORKFLOWS)
+@pytest.mark.parametrize("path", [
+    "docs/data/index.html",
+    "docs/data/evil.js",
+    "docs/database/x.svg",
+    "docs/data/.kev_db.json.abc.tmp",
+    "docs/data/.kev_db.json.0f.bak",
+    "docs/data/sub/kev_db.json",
+    "docs/index.html",
+])
+def test_publish_gate_refuses_non_data_names(name, path):
+    assert not _gate_pattern(name).search(path), path
+
+
+@pytest.mark.parametrize("name", DATA_WORKFLOWS)
+def test_publish_gate_admits_every_tracked_data_file(name):
+    import subprocess
+    root = WORKFLOWS.parents[1]
+    tracked = subprocess.run(
+        ["git", "ls-files", "docs/data", "docs/database"],
+        cwd=root, capture_output=True, text=True, check=True,
+    ).stdout.split()
+    assert tracked, "no tracked data files found"
+    pattern = _gate_pattern(name)
+    for path in tracked + ["lastUpdate.txt"]:
+        assert pattern.search(path), path

@@ -121,7 +121,7 @@ jobs:
           if [ -s "$PATCH" ]; then
             git apply --index --include='docs/data/*' --include='docs/database/*' --include=lastUpdate.txt "$PATCH"
           fi
-          outside=$(git diff --cached --no-renames --name-only | grep -vE '^docs/(data|database)/[^./][^/]*$|^lastUpdate\.txt$' || true)
+          outside=$(git diff --cached --no-renames --name-only | grep -vE '^docs/(data|database)/[^./][^/]*\.jsonl?(\.gz)?$|^lastUpdate\.txt$' || true)
           if [ -n "$outside" ]; then
             echo "Refusing to publish: the data patch touches $outside" >&2
             exit 1
