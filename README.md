@@ -2,7 +2,7 @@
 
 > **A note from the author:** I'm not a developer by trade. I'm a hybrid IT and cybersecurity professional who enjoys tinkering, learning, and building useful things along the way. This project is under active development and may break from time to time as I experiment and improve it. Once I'm confident everything is working reliably, I'll remove this notice.
 
-Correlates every NVD CVE with CWE, CAPEC, ATT&CK, D3FEND, OWASP, CISA KEV, Vulnrichment SSVC, and EPSS, with APT links only where MITRE ATT&CK cites the CVE. Search-first web app, MCP server, daily fail-closed updates via GitHub Actions.
+Correlates every NVD CVE with CWE, CAPEC, ATT&CK, D3FEND, OWASP, CISA KEV, Vulnrichment SSVC, and EPSS, with APT links only where MITRE ATT&CK cites the CVE. Search-first web app, MCP server, fail-closed updates via GitHub Actions: NVD CVE data weekly; KEV, SSVC, EPSS and the MITRE reference data daily.
 
 Search any CVE, technique, APT group, or weakness and see its relationships: attack patterns, defensive countermeasures, the APT groups ATT&CK cites it for, CISA KEV status, SSVC, EPSS, and more.
 
@@ -76,7 +76,7 @@ Search-first design with two views.
 **Result page**: split layout with an intelligence brief on the left (entity header, badges, summary cards, tabbed framework detail) and a D3 force-directed relationship graph on the right showing how the entity connects across frameworks.
 
 Features:
-- Search by ID (`CVE-2024-37079`, `T1059`, `CWE-79`) or name (`APT29`, `Log4Shell`)
+- Search by ID (`CVE-2024-37079`, `T1059`, `CWE-79`) or name (`APT29`, `log4j`)
 - CVE pages render full description, CVSS severity badge, KEV / ransomware / SSVC / CISA-CVSS-override triage badges, disclosure dates, and a clickable references list
 - Overview tab with descriptions, aliases, KEV details, and data provenance
 - Framework tabs: ATT&CK, D3FEND, APT Groups, OWASP, CWE, CAPEC, KEV detail
