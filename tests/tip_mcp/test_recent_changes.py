@@ -47,8 +47,11 @@ def test_event_types_match_the_pipeline():
 def test_all_events_newest_first_with_meta(ld):
     res = recent_changes_impl(ld)
     assert _cves(res) == ["CVE-2026-1234", "CVE-2025-9999", "CVE-2026-4321"]
-    assert res["meta"] == {"source": "changes.json.gz", "limit": DEFAULT_CHANGES_LIMIT,
-                           "count": 3, "total": 3, "since": "2026-09-01", "window_days": 30}
+    meta = dict(res["meta"])
+    assert "nvd" in meta.pop("notices")
+    meta.pop("untrusted_fields", None)  # ISC-72: vendor and product text in related
+    assert meta == {"source": "changes.json.gz", "limit": DEFAULT_CHANGES_LIMIT,
+                    "count": 3, "total": 3, "since": "2026-09-01", "window_days": 30}
     first = res["data"]["events"][0]
     assert first["before"] is None and first["after"]["due_date"] == "2026-10-17"
 

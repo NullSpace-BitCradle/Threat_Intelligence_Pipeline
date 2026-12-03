@@ -246,9 +246,12 @@ def _seed(path, data):
     (0, False),    # upstream outage parsed to {}
     (4, False),    # under 50% of 10
     (5, True),     # exactly the floor
+    (9, True),     # exactly the KEV floor (90%, ISC-67)
     (25, True),    # growth always allowed (vulnrichment full resync)
 ])
 def test_reference_db_writers_enforce_floor(tmp_path, monkeypatch, name, new_size, expect_written):
+    if name == "kev_manager" and new_size == 5:
+        expect_written = False  # under KEV's own 90% floor (ISC-67)
     monkeypatch.chdir(tmp_path)
     write, suffix, make = WRITERS[name]
     target_dir = tmp_path / "docs" / "data"

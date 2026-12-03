@@ -2,8 +2,8 @@
 task: "Fix every 2026-09-26 review finding and ship recommended improvements"
 slug: 20260926-112500_tip-review-remediation
 project: Threat_Intelligence_Pipeline
-phase: complete
-progress: 66/66
+phase: learn
+progress: 77/77
 started: 2026-09-26T18:25:00Z
 updated: 2026-09-26T18:25:00Z
 principal_stated_goal: "Write up the ISA for fixing all the found issues and implementing recommended improvements then execute."
@@ -12,6 +12,9 @@ principal_stated_goal_signal: 2
 principal_stated_goal_locked: 2026-09-26T18:09:00Z
 context_sufficient: true
 interview_invoked: true
+iteration: 2
+resumed_at: 2026-12-03T00:45:38.542Z
+resumed_from_phase: complete
 ---
 
 ## Problem
@@ -168,6 +171,21 @@ Why: the cross-vendor audit found fail-open paths inside records, not whole file
 - [x] ISC-65: The MCP shard cache enforces a byte budget, not only a year count.
 - [x] ISC-66: search_threat_intel with a non-list types value returns an error envelope.
 
+### F12 · Review board 2026-12-02 quick closures
+Why: a 2026-12-02 review found a KEV feed that shrinks 10-50% publishes with its removal events muted, a publish gate that admits any file type under the data folders, MCP text that reaches an LLM client unframed, MITRE/NVD/FIRST notices missing, and a README that says daily where CVE data is weekly. Done means each is closed; mapping logic is out of scope.
+
+- [x] ISC-67: A KEV database update whose new CVE count is under 90% of the published file's is refused: the step fails, the published kev_db.json stays byte-identical, and the run exits non-zero. (02dda74; test_kev_shrink_under_90_percent_is_refused, exit path test_db_only_partial_exits_nonzero_end_to_end)
+- [x] ISC-68: A CVE present in KEV before and after a run whose ransomware flag or due date changed yields one `kev_changed` event carrying both values. (02dda74; red then green)
+- [x] ISC-69: The change log's, the site's and the MCP's event-type lists are identical and include `kev_changed`. (02dda74; test_site_lists_and_labels_every_event_type, test_event_types_match_the_pipeline)
+- [x] ISC-77: The site's description of a `kev_changed` event names each changed value, before and after, and no kev_changed event survives a day whose kev_changed events net to no tracked change (a same-day remove and re-add is not reconciled; Remaining Work). (02dda74; test_site_describes_kev_changed_with_both_values; review round 5 found the same-day merge kept a round trip when date_added also moved: test_same_day_round_trip_with_only_untracked_change_leaves_no_event red then green)
+- [x] ISC-70: Both data workflows' publish gates admit under docs/data and docs/database only names ending .json, .jsonl, .json.gz or .jsonl.gz; an .html name is refused. (5ae27a1; 6 tests red then green, real grep -E probe refused .html and dot-temp names)
+- [x] ISC-71: The MCP server sends instructions telling the client that CVE descriptions and names are third-party text to treat as data, never as instructions. (88d2ac7)
+- [x] ISC-72: Every response a TIP tool builds, error envelopes included, carries in its meta `untrusted_fields` (the fields in that response holding third-party text, empty when none) and a `notices` block with the MITRE copyright designation, the NVD notice and FIRST EPSS attribution; each response gets its own copy of the notices. (88d2ac7, 9faf260, 40db31a; test_error_meta_carries_the_same_keys, test_every_tool_response_carries_both_keys, test_a_caller_editing_one_response_cannot_change_the_next; checker found lookup_entity's camelCase kev_detail keys unnamed, fixed with test_kev_cve_lookup_names_every_kev_text_field on CVE-2024-3400; 1004 passed)
+- [x] ISC-73: Every view of the site shows a footer with the MITRE copyright designation and terms link, the NVD "not endorsed or certified" notice, FIRST EPSS attribution, and a link to the source repository. (92dbaef; Interceptor 2026-12-02 on landing, CVE and feed views at desktop width)
+- [x] ISC-74: README's one-line description says NVD CVE data refreshes weekly and the rest daily, and every README name-search example matches a key in search_index.json. (dd38f40)
+- [x] ISC-75: ROADMAP lists the 2026-11-18 audit as merged and T10.8 as done. (dd38f40)
+- [x] ISC-76: Anti: no change to technique, CWE, CAPEC or D3FEND mapping logic or output. (git diff origin/main..HEAD on the mapping files: 0 lines)
+
 ## Test Strategy
 
 | isc | type | check | threshold | tool | anchors_to |
@@ -199,6 +217,21 @@ Why: the cross-vendor audit found fail-open paths inside records, not whole file
 | ISC-59..60,62..66 | unit | fault-injection tests red before fix | per claim | pytest | F11 |
 | ISC-61 | ci | job-level ref guard read-back + actionlint | guard present | rg, actionlint | F11 |
 | ISC-58 | doc | numbers in docs vs disk | match | python + rg | F10 |
+| ISC-67 | bash | KEV under 90% refused, bytes kept; failed DB step exits 1 | exit 0 | python -m pytest -q tests/test_kev_processor.py tests/test_honest_exit_codes.py | F12 |
+| ISC-68 | bash | each changed field alone, and both together, give one kev_changed event | exit 0 | python -m pytest -q tests/test_change_log.py -k "kev_changed or kev_change_field or kev_vendor" | F12 |
+| ISC-69 | bash | pipeline, MCP and site lists equal | exit 0 | python -m pytest -q tests/tip_mcp/test_recent_changes.py tests/test_change_log.py -k "event_types or lists_and_labels or after_kev_removed" | F12 |
+| ISC-77 | bash | site describes kev_changed with both changed values | exit 0 | python -m pytest -q tests/test_change_log.py -k site_describes_kev_changed | F12 |
+| ISC-70 | bash | live gate regex refuses planted names, admits every tracked data file | exit 0 | python -m pytest -q tests/test_data_workflow_guards.py | F12 |
+| ISC-71 | bash | server instructions call third-party fields untrusted | exit 0 | python -m pytest -q tests/tip_mcp/test_untrusted_and_notices.py -k server_instructions | F12 |
+| ISC-72 | bash | meta on success, error, empty and real KEV responses | exit 0 | python -m pytest -q tests/tip_mcp/test_untrusted_and_notices.py tests/tip_mcp/test_schema.py | F12 |
+| ISC-73 | bash | footer text, links and position; smoke covers three views live | exit 0 | python -m pytest -q tests/test_site_notices.py | F12 |
+| ISC-74 | bash | weekly wording present, daily claim and Log4Shell gone, examples are search keys | exit 0 | rg -q "NVD CVE data weekly" README.md && ! rg -q "daily fail-closed" README.md && ! rg -q "Log4Shell" README.md && rg -q "\"log4j\"" docs/data/search_index.json && rg -q "\"apt29\"" docs/data/search_index.json | F12 |
+| ISC-75 | bash | audit row merged with PR #67, T10.8 done row present, no stale lines | exit 0 | rg -q "unit suite runs on Windows; PR #67" ROADMAP.md && rg -q "T10.8 cross-vendor audit of P10 and I29" ROADMAP.md && ! rg -q "not merged" ROADMAP.md && ! rg -q "blocked until 2026-09-29" ROADMAP.md | F12 |
+| ISC-76 | bash | mapping code untouched since F12 base | exit 0 | test -z "$(git diff 760e6b2 -- src/tip/core/technique_inference.py src/tip/core/cve_processor.py src/tip/core/entity_index_generator.py src/tip/utils/id_normalize.py src/tip_intel)" | F12 |
+
+## Status
+
+- acceptance: pass 2026-12-02 F12 site footer and kev_changed filter, fresh agent via Interceptor on local serve vs live at desktop (2560 px) and an approximate phone width (501 px); only differences are the intended footer and filter option; captures in the session's Interceptor screenshots folder (not committed)
 
 ## Decisions
 
@@ -221,6 +254,13 @@ Why: the cross-vendor audit found fail-open paths inside records, not whole file
 - 2026-09-26 12:40: the first weekly run after merge rewrites every shard once (normalized ids, deterministic gzip), adding one last ~135 MB to history; unchanged shards are byte-identical after that.
 - 2026-09-26 12:45: Forge (GPT) cross-vendor audit returned fail with 3 critical, 1 high, 3 medium, 1 low. All 8 adopted as ISC-59..66 and dispatched to one fix worker. Blind spot it named, recorded as a learning: the fail-closed work guarded whole-file writes but left per-record and per-technique swallows in untouched code, and a 50% count floor stops wipes but does not prove completeness.
 - 2026-09-26 11:25: `docs/mitre/` Navigator bundle left untouched (public URL, principal's call); recorded in Remaining Work.
+
+- 2026-12-02 17:30: F12 added on the principal's go. The KEV shrink threshold reuses change_log.BASELINE_RATIO (0.9), so the refusal and the removal-event guard agree; a KEV refusal fails the whole run under the current all-or-nothing topology, accepted as fail-closed until a per-source hold exists.
+- 2026-12-02 18:35: Principal waived the review's round-6 blocker: a CVE changed, removed and re-added in three runs on one UTC day leaves a stale kev_changed. The schedule runs at most twice a day, and kev_added and kev_removed were never reconciled across types; cross-type reconciliation is in Remaining Work.
+- 2026-12-02 17:58: The independent review blocked four rounds on ISC-72's scope (SDK argument-validation errors carry no meta). Principal waived it: those errors hold no third-party text, the server instructions cover the session, and closing it would make every tool argument optional and change every input schema while wrong-type arguments still reach the SDK. ISC-69 split into ISC-69 (lists) and ISC-77 (site wording); F12 rows are one per criterion. Commits carry no co-author trailer (Constraints).
+- 2026-12-02 17:50: ISC-72 covers envelopes TIP builds. An argument the MCP SDK rejects before a tool runs gets the SDK's own protocol error, which TIP never sees and which holds no third-party text; the server instructions still apply to it. Each response gets its own copy of the notices, so a caller editing one cannot change the next.
+- 2026-12-02 17:30: found while setting up tests, not fixed here: Dependabot PR #68 recompiled requirements-dev.txt without the Windows-only `colorama` pin, so `pip install --require-hashes -r requirements-dev.txt` fails on Windows. Recorded in Remaining Work.
+- D-auto-2026-12-03T00:45:38.542Z: Auto-resumed from complete to learn at 2026-12-03T00:45:38.542Z — iteration 2
 
 ## Learning
 
@@ -304,3 +344,5 @@ Why: the cross-vendor audit found fail-open paths inside records, not whole file
 - [x] Decide the fate of `docs/mitre/` (Navigator 5.1.0 on Angular 17, EOL). Deleted 2026-09-27 (I31 in Plans/MASTER_PLAN.md).
 - [x] Decide APT linkage: technique-overlap APT_GROUPS would tag 60% of all CVEs. Needs a tighter signal (campaign or explicit attribution) before it means anything. Decided and built as I30 and I32 (explicit ATT&CK attribution; see Plans/MASTER_PLAN.md).
 - [ ] Branch protection on main requiring the new CI checks. Repo settings change, principal's call.
+- [ ] Recompile requirements-dev.txt with `--universal` so `colorama` is back (lost in Dependabot #68), and stop Dependabot pip PRs from dropping platform markers.
+- [ ] Reconcile same-day change events across types per CVE (kev_changed, kev_removed, kev_added), so a remove and re-add on the same day cannot leave a stale kev_changed.

@@ -89,3 +89,46 @@ class TestKEVProcessor:
         processor = KEVProcessor()
         result = processor.lookup("CVE-2024-1234")
         assert result is None
+
+
+# ── ISC-67: a KEV catalog that shrank under 90% is refused ──────
+
+def _raw_catalog(n):
+    return {"count": n, "vulnerabilities": [
+        {"cveID": f"CVE-2024-{i:04d}", "vendorProject": "V", "product": "P",
+         "vulnerabilityName": "x", "dateAdded": "2024-01-01", "shortDescription": "x",
+         "requiredAction": "Patch.", "dueDate": "2024-01-22",
+         "knownRansomwareCampaignUse": "Unknown"}
+        for i in range(1, n + 1)]}
+
+
+def _kev_manager(tmp_path, monkeypatch, existing_n, new_n):
+    import tip.core.database_manager as dm_mod
+    from tip.core.kev_processor import KEVProcessor
+    path = tmp_path / "kev_db.json"
+    path.write_text(json.dumps(KEVProcessor()._process_kev_data(_raw_catalog(existing_n)), indent=4))
+    monkeypatch.setattr(KEVProcessor, "download", lambda self: _raw_catalog(new_n))
+    manager = dm_mod.DatabaseManager()
+    manager.databases["kev"]["file"] = str(path)
+    return manager, path
+
+
+@pytest.mark.parametrize("new_n", [60, 89])
+def test_kev_shrink_under_90_percent_is_refused(tmp_path, monkeypatch, new_n):
+    manager, path = _kev_manager(tmp_path, monkeypatch, 100, new_n)
+    before = path.read_bytes()
+    assert manager.update_database("kev") is False
+    assert path.read_bytes() == before
+    assert "kev" not in manager.fresh_writes
+
+
+@pytest.mark.parametrize("new_n", [90, 100, 130])
+def test_kev_at_or_over_90_percent_is_written(tmp_path, monkeypatch, new_n):
+    manager, path = _kev_manager(tmp_path, monkeypatch, 100, new_n)
+    assert manager.update_database("kev") is True
+    assert len(json.loads(path.read_text())) == new_n
+
+
+def test_kev_floor_matches_the_change_log_removal_guard():
+    from tip.core import change_log, database_manager
+    assert database_manager.SHRINK_FLOORS["kev"] == change_log.BASELINE_RATIO

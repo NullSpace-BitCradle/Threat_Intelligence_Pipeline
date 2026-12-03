@@ -1281,6 +1281,7 @@ def kev_status_impl(loader: IndexLoader, cve_id: str) -> dict:
 CHANGE_EVENT_TYPES = (
     "kev_added",
     "kev_removed",
+    "kev_changed",
     "ssvc_exploitation_changed",
     "epss_jump",
     "cvss_changed",

@@ -83,6 +83,41 @@ def test_unchanged_kev_is_no_event():
     assert _events({"kev": BASE_KEV}, {"kev": dict(BASE_KEV)}) == []
 
 
+# ISC-68: a ransomware flag or due date that moves on a listed CVE is news.
+def test_kev_ransomware_and_due_date_change_is_one_kev_changed_event():
+    after = json.loads(json.dumps(BASE_KEV))
+    after["CVE-2024-0004"]["knownRansomwareCampaignUse"] = "Known"
+    after["CVE-2024-0004"]["dueDate"] = "2024-02-05"
+    ev = _one(_events({"kev": BASE_KEV}, {"kev": after}), "kev_changed")
+    assert ev["cve"] == "CVE-2024-0004"
+    assert ev["before"] == {"date_added": "2024-01-01", "due_date": "2024-01-22", "ransomware": "Unknown"}
+    assert ev["after"] == {"date_added": "2024-01-01", "due_date": "2024-02-05", "ransomware": "Known"}
+    assert ev["related"] == {"vendor": "Acme", "product": "Web"}
+
+
+def test_kev_vendor_or_action_change_is_no_event():
+    after = json.loads(json.dumps(BASE_KEV))
+    after["CVE-2024-0005"]["vendorProject"] = "Acme Corp"
+    after["CVE-2024-0005"]["requiredAction"] = "Apply updates."
+    assert _events({"kev": BASE_KEV}, {"kev": after}) == []
+
+
+# ISC-69: every consumer lists the same event types.
+def test_kev_changed_is_a_known_event_type_after_kev_removed():
+    assert cl.EVENT_TYPES.index("kev_changed") == cl.EVENT_TYPES.index("kev_removed") + 1
+
+
+def test_site_lists_and_labels_every_event_type():
+    import re
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "docs" / "js" / "watch.js").read_text(encoding="utf-8")
+    listed = re.search(r"var CHANGE_TYPES = \[(.*?)\];", js, re.S).group(1)
+    assert tuple(re.findall(r"'([a-z_]+)'", listed)) == cl.EVENT_TYPES
+    for etype in cl.EVENT_TYPES:
+        assert f"{etype}: '" in js, f"no label for {etype}"
+        assert f"case '{etype}':" in js, f"no description for {etype}"
+
+
 BASE_SSVC = _ssvc(**{f"CVE-2025-{i:04d}": "none" for i in range(1, 11)})
 
 
@@ -679,3 +714,40 @@ def test_snapshot_failure_means_no_events_not_a_red_run(orch, monkeypatch):
 def test_summary_without_a_snapshot_has_no_changes_key(orch):
     o, _paths_, log = orch
     assert "changes" not in o._create_summary()
+
+
+@pytest.mark.parametrize("field, value", [("knownRansomwareCampaignUse", "Known"), ("dueDate", "2024-03-01")])
+def test_each_kev_change_field_alone_is_an_event(field, value):
+    after = json.loads(json.dumps(BASE_KEV))
+    after["CVE-2024-0006"][field] = value
+    assert _one(_events({"kev": BASE_KEV}, {"kev": after}), "kev_changed")["cve"] == "CVE-2024-0006"
+
+
+def test_site_describes_kev_changed_with_both_values():
+    """ISC-77: the feed line names each changed value, before and after."""
+    import re
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "docs" / "js" / "watch.js").read_text(encoding="utf-8")
+    body = re.search(r"case 'kev_changed':(.*?)case '", js, re.S).group(1)
+    for field, words in (("ransomware", "ransomware use"), ("due_date", "due date")):
+        assert f"'{words} '" in body, words
+        assert f"b.{field}" in body and f"a.{field}" in body, field
+    assert "return 'KEV entry changed'" in body
+
+
+def _kc(before_due, after_due, after_added="2024-01-01"):
+    return {"date": DAY, "type": "kev_changed", "cve": "CVE-2024-0007",
+            "before": {"date_added": "2024-01-01", "due_date": before_due, "ransomware": "Unknown"},
+            "after": {"date_added": after_added, "due_date": after_due, "ransomware": "Unknown"}}
+
+
+def test_same_day_kev_round_trip_leaves_no_event():
+    merged = cl.merge_events([_kc("2026-12-10", "2026-12-17")], [_kc("2026-12-17", "2026-12-10")], DAY)
+    assert merged == []
+
+
+def test_same_day_round_trip_with_only_untracked_change_leaves_no_event():
+    """ISC-77: a kev_changed with no tracked change would render empty."""
+    merged = cl.merge_events([_kc("2026-12-10", "2026-12-17")],
+                             [_kc("2026-12-17", "2026-12-10", after_added="2024-01-02")], DAY)
+    assert merged == []

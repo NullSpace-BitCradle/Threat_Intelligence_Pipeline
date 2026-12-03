@@ -68,6 +68,7 @@ SSVC_NOTABLE = ("active",)
 EVENT_TYPES = (
     "kev_added",
     "kev_removed",
+    "kev_changed",
     "ssvc_exploitation_changed",
     "epss_jump",
     "cvss_changed",
@@ -90,6 +91,9 @@ EVENT_TYPES = (
 # in both states are always observed facts.
 BASELINE_RATIO = 0.9
 BASELINE_SLACK = 250
+
+# KEV fields whose change on a listed CVE is a kev_changed event.
+KEV_CHANGE_FIELDS = ("due_date", "ransomware")
 
 # Event sources, keyed as the orchestrator names the steps behind them.
 SOURCES = ("kev", "vulnrichment", "epss", "entity_index")
@@ -239,6 +243,11 @@ def diff_kev(before: Mapping[str, Any], after: Mapping[str, Any], day: str) -> L
         events += [_event(day, "kev_added", c, None, _kev_value(after[c])) for c in after if c not in before]
     if removals_trusted(before, after, "KEV"):
         events += [_event(day, "kev_removed", c, _kev_value(before[c]), None) for c in before if c not in after]
+    # A listed CVE whose ransomware use or due date moved. Vendor, product and
+    # action text are edited often and say nothing new, so they add no event.
+    for c in after:
+        if c in before and any(before[c].get(k) != after[c].get(k) for k in KEV_CHANGE_FIELDS):
+            events.append(_event(day, "kev_changed", c, _kev_value(before[c]), _kev_value(after[c])))
     return events
 
 
@@ -367,6 +376,16 @@ def _key(ev: Event) -> Tuple[str, str, str]:
     return (ev["date"], ev["type"], ev["cve"])
 
 
+def _net_unchanged(ev: Event) -> bool:
+    """True when a merged event's first before and latest after say the same.
+    kev_changed compares only the fields that make it an event, so a day that
+    undid its due-date move leaves no event even if date_added also moved."""
+    before, after = ev.get("before"), ev.get("after")
+    if ev.get("type") == "kev_changed" and isinstance(before, dict) and isinstance(after, dict):
+        return all(before.get(k) == after.get(k) for k in KEV_CHANGE_FIELDS)
+    return before == after
+
+
 def merge_events(existing: Iterable[Event], new: Iterable[Event], today: str) -> List[Event]:
     """Merge, dedupe on (date, type, cve), prune to the window, newest first.
 
@@ -384,7 +403,7 @@ def merge_events(existing: Iterable[Event], new: Iterable[Event], today: str) ->
         old = merged.get(key)
         if old is not None:
             ev = {**ev, "before": old.get("before")}
-            if ev.get("before") == ev.get("after"):
+            if _net_unchanged(ev):
                 del merged[key]
                 continue
         merged[key] = ev

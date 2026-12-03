@@ -254,13 +254,14 @@ def write_reference_db(
     indent: Optional[int] = 4,
     separators: Optional[Tuple[str, str]] = None,
     ensure_ascii: bool = True,
+    floor: float = REFERENCE_DB_FLOOR,
 ) -> int:
     """Floor-check then atomically write a reference DB (JSON or JSONL).
 
     Returns the number of records written.
     """
     target = Path(path)
-    count = check_floor(target, data, counter)
+    count = check_floor(target, data, counter, floor)
     if target.suffix == ".jsonl":
         atomic_write_bytes(target, jsonl_bytes(data.items()))
     else:
