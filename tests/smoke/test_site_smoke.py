@@ -62,3 +62,15 @@ def test_cve_detail_renders_relationship_graph(results_page: Page) -> None:
     expect(svg).to_be_visible(timeout=RENDER_TIMEOUT_MS)
     # At least one node rendered, not just an empty canvas.
     assert svg.locator("circle, g.node").count() >= 1
+
+
+@pytest.mark.parametrize("route", ["", f"#/cve/{SMOKE_CVE}", "#/changes"])
+def test_notices_footer_on_every_view(page: Page, route: str) -> None:
+    """ISC-73: the upstream notices show under every view."""
+    page.goto(f"{BASE_URL}{route}")
+    footer = page.locator("#site-notices")
+    expect(footer).to_contain_text("© The MITRE Corporation", timeout=RENDER_TIMEOUT_MS)
+    expect(footer).to_contain_text("not endorsed or certified by the NVD")
+    expect(footer).to_contain_text("FIRST EPSS")
+    footer.scroll_into_view_if_needed()
+    expect(footer).to_be_visible()

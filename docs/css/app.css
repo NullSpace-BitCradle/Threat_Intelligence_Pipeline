@@ -989,3 +989,17 @@
     .change-via { grid-column: auto; }
     .feed-nav { display: none; }
 }
+
+/* ===== ISC-73: upstream notices, under every view ===== */
+.site-notices {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 20px 64px; /* clear the fixed "Data as of" line */
+    border-top: 1px solid var(--border-light);
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+}
+.site-notices p { margin: 2px 0; overflow-wrap: anywhere; }
+.site-notices a { color: var(--text-secondary); }
