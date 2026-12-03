@@ -22,7 +22,10 @@ from tip.utils.error_handler import (
     log_operation, NetworkError, FileOperationError,
     get_logger, create_api_context
 )
-from tip.utils.atomic_io import write_reference_db, count_records, count_groups, count_owasp
+from tip.utils.atomic_io import (
+    REFERENCE_DB_FLOOR, write_reference_db, count_records, count_groups, count_owasp,
+)
+from tip.core.change_log import BASELINE_RATIO
 from tip.utils.http import download_timeout, fetch_stix_bundle, get_with_retry
 from tip.core.kev_processor import KEVProcessor
 from tip.core.vulnrichment_processor import VulnrichmentProcessor
@@ -36,6 +39,12 @@ config = get_config()
 config.setup_logging()
 
 CAPEC_CSV_MEMBER = "1000.csv"
+
+# Per-database floors tighter than the default 50%. KEV only grows in normal
+# operation, and the change log mutes removal events once it shrinks under
+# BASELINE_RATIO; a feed that small is refused outright, so a bad KEV day
+# fails the step instead of publishing a catalog with removals unreported.
+SHRINK_FLOORS: Dict[str, float] = {'kev': BASELINE_RATIO}
 
 # D3FEND per-technique requests: transient failures (connection, timeout, 429,
 # 5xx) are retried this many times in total before the update fails.
@@ -555,9 +564,10 @@ class DatabaseManager:
         data: Dict[str, Any],
         file_path: str,
         counter: Callable[[Any], int] = count_records,
+        floor: float = REFERENCE_DB_FLOOR,
     ) -> None:
         """Floor-check and atomically save a reference DB (JSON or JSONL)."""
-        count = write_reference_db(file_path, data, counter)
+        count = write_reference_db(file_path, data, counter, floor=floor)
         self.logger.info(f"Saved {count} entries to {file_path}")
 
     @performance_timer("update_database")
@@ -606,7 +616,8 @@ class DatabaseManager:
                     self.logger.warning(f"groups: not written: {refused}")
                     return False
             counter = {'groups': count_groups, 'owasp': count_owasp}.get(db_name, count_records)
-            self._save_database(data, db_config['file'], counter)
+            self._save_database(data, db_config['file'], counter,
+                                SHRINK_FLOORS.get(db_name, REFERENCE_DB_FLOOR))
             self.fresh_writes.add(db_name)
             return True
 

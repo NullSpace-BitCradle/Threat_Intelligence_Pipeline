@@ -161,7 +161,8 @@ def recent_changes(
     Events are observed by the pipeline run to run, newest first, each with
     date, type, cve, before, after, and related ids (cwe, technique,
     apt_group, and KEV vendor and product). type is one of kev_added,
-    kev_removed, ssvc_exploitation_changed, epss_jump (a move of 0.1 or a
+    kev_removed, kev_changed (a listed CVE's due date or ransomware use
+    moved), ssvc_exploitation_changed, epss_jump (a move of 0.1 or a
     crossing of 0.5 in EPSS, curated CVEs only), cvss_changed (curated CVEs),
     curated_added, curated_removed. entity_id keeps only events whose CVE or
     related ids, vendor, or product match it (case-insensitive), so a CWE,

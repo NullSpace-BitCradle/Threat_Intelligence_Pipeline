@@ -19,12 +19,13 @@ var WATCH_LABELS = {
 };
 
 var CHANGE_TYPES = [
-    'kev_added', 'kev_removed', 'ssvc_exploitation_changed', 'epss_jump',
+    'kev_added', 'kev_removed', 'kev_changed', 'ssvc_exploitation_changed', 'epss_jump',
     'cvss_changed', 'curated_added', 'curated_removed'
 ];
 var CHANGE_LABELS = {
     kev_added: 'Entered KEV',
     kev_removed: 'Left KEV',
+    kev_changed: 'KEV entry changed',
     ssvc_exploitation_changed: 'SSVC exploitation',
     epss_jump: 'EPSS jump',
     cvss_changed: 'CVSS changed',
@@ -219,6 +220,11 @@ function describeChange(ev) {
                 (a.date_added ? ', added ' + a.date_added : '') + (a.due_date ? ', due ' + a.due_date : '');
         case 'kev_removed':
             return 'Removed from KEV' + (who ? ' (' + who + ')' : '') + (b.date_added ? ', listed since ' + b.date_added : '');
+        case 'kev_changed':
+            var parts = [];
+            if (b.ransomware !== a.ransomware) parts.push('ransomware use ' + fmtValue(b.ransomware) + ' → ' + fmtValue(a.ransomware));
+            if (b.due_date !== a.due_date) parts.push('due date ' + fmtValue(b.due_date) + ' → ' + fmtValue(a.due_date));
+            return 'KEV entry changed' + (who ? ' (' + who + ')' : '') + (parts.length ? ': ' + parts.join(', ') : '');
         case 'ssvc_exploitation_changed':
             return ev.before === null || ev.before === undefined
                 ? 'SSVC exploitation first set to ' + fmtValue(ev.after)
