@@ -2843,6 +2843,14 @@
         ],
         "RelatedAttackPatterns": []
     },
+    "1478": {
+        "name": "Persistence of Data with Incorrect Type",
+        "description": "The product uses a persistent storage mechanism that expects data to\n\t  be of a certain type, but the functionality that populates the\n\t  persistent storage does so in a way that allows for data with\n\t  incorrect types to be persisted.",
+        "ChildOf": [
+            "664"
+        ],
+        "RelatedAttackPatterns": []
+    },
     "148": {
         "name": "Improper Neutralization of Input Leaders",
         "description": "The product does not properly handle when a leading character or sequence (\"leader\") is missing or malformed, or if multiple leaders are used when only one should be allowed.",
@@ -3608,7 +3616,7 @@
     },
     "212": {
         "name": "Improper Removal of Sensitive Information Before Storage or Transfer",
-        "description": "The product stores, transfers, or shares a resource that contains sensitive information, but it does not properly remove that information before the product makes the resource available to unauthorized actors.",
+        "description": "The product stores, transfers, or shares a resource that contains sensitive information, but it does not properly remove/redact that information before the product makes the resource available to unauthorized actors.",
         "ChildOf": [
             "669",
             "669"
@@ -5377,16 +5385,13 @@
         "name": "DEPRECATED: Insecure Temporary File",
         "description": "This entry has been deprecated. It was focused\n         only on the affected resource (temporary file) and not the\n         behavior or mistake that produced the insecure temporary\n         file, which caused confusion and incorrect\n         mappings.",
         "ChildOf": [],
-        "RelatedAttackPatterns": [
-            "149",
-            "155"
-        ]
+        "RelatedAttackPatterns": []
     },
     "378": {
         "name": "Creation of Temporary File With Insecure Permissions",
         "description": "Opening temporary files without appropriate measures or controls can leave the file, its contents and any function that it impacts vulnerable to attack.",
         "ChildOf": [
-            "377"
+            "732"
         ],
         "RelatedAttackPatterns": []
     },
@@ -5394,7 +5399,7 @@
         "name": "Creation of Temporary File in Directory with Insecure Permissions",
         "description": "The product creates a temporary file in a directory whose permissions allow unintended actors to determine the file's existence or otherwise access that file.",
         "ChildOf": [
-            "377"
+            "668"
         ],
         "RelatedAttackPatterns": []
     },

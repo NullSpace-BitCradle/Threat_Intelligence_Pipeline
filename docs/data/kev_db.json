@@ -1,4 +1,22 @@
 {
+    "CVE-2026-142119": {
+        "inKEV": true,
+        "dateAdded": "2026-12-15",
+        "dueDate": "2026-12-18",
+        "knownRansomwareCampaignUse": "Unknown",
+        "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+        "vendorProject": "ONLYOFFICE",
+        "product": "Workspace"
+    },
+    "CVE-2026-123903": {
+        "inKEV": true,
+        "dateAdded": "2026-12-15",
+        "dueDate": "2026-12-18",
+        "knownRansomwareCampaignUse": "Unknown",
+        "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+        "vendorProject": "Broadcom",
+        "product": "VMware vCenter Server"
+    },
     "CVE-2026-140097": {
         "inKEV": true,
         "dateAdded": "2026-12-11",
@@ -3972,7 +3990,7 @@
         "inKEV": true,
         "dateAdded": "2025-07-22",
         "dueDate": "2025-08-12",
-        "knownRansomwareCampaignUse": "Unknown",
+        "knownRansomwareCampaignUse": "Known",
         "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
         "vendorProject": "CrushFTP",
         "product": "CrushFTP"
@@ -7869,7 +7887,7 @@
         "inKEV": true,
         "dateAdded": "2023-06-23",
         "dueDate": "2023-07-14",
-        "knownRansomwareCampaignUse": "Unknown",
+        "knownRansomwareCampaignUse": "Known",
         "requiredAction": "Apply updates per vendor instructions.",
         "vendorProject": "VMware",
         "product": "Tools"
