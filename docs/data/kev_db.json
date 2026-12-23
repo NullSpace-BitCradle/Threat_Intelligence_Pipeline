@@ -1,4 +1,22 @@
 {
+    "CVE-2026-138442": {
+        "inKEV": true,
+        "dateAdded": "2026-12-22",
+        "dueDate": "2026-12-25",
+        "knownRansomwareCampaignUse": "Unknown",
+        "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+        "vendorProject": "ServiceNow",
+        "product": "ServiceNow AI Platform"
+    },
+    "CVE-2026-145459": {
+        "inKEV": true,
+        "dateAdded": "2026-12-22",
+        "dueDate": "2026-12-25",
+        "knownRansomwareCampaignUse": "Unknown",
+        "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+        "vendorProject": "Apple",
+        "product": "iOS and iPadOS"
+    },
     "CVE-2026-152070": {
         "inKEV": true,
         "dateAdded": "2026-12-18",
@@ -157,7 +175,7 @@
         "dateAdded": "2026-12-16",
         "dueDate": "2026-12-19",
         "knownRansomwareCampaignUse": "Unknown",
-        "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+        "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
         "vendorProject": "Vercel",
         "product": "Next.js"
     },
@@ -2562,7 +2580,7 @@
         "knownRansomwareCampaignUse": "Unknown",
         "requiredAction": "Please adhere to CISA\u2019s guidelines to assess exposure and mitigate risks associated with Cisco SD-WAN devices as outlines in CISA\u2019s Emergency Directive 26-03 (URL listed below in Notes) and CISA\u2019s \u201cHunt & Hardening Guidance for Cisco SD-WAN Devices (URL listed below in Notes). Adhere to the applicable BOD 22-01 guidance for cloud services or discontinue use of the product if mitigations are not available.",
         "vendorProject": "Cisco",
-        "product": "Catalyst SD-WAN Manger"
+        "product": "Catalyst SD-WAN Manager"
     },
     "CVE-2026-20133": {
         "inKEV": true,
@@ -4164,7 +4182,7 @@
         "knownRansomwareCampaignUse": "Unknown",
         "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
         "vendorProject": "N-able",
-        "product": "N-Central"
+        "product": "N-central"
     },
     "CVE-2025-8875": {
         "inKEV": true,
@@ -4173,7 +4191,7 @@
         "knownRansomwareCampaignUse": "Unknown",
         "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
         "vendorProject": "N-able",
-        "product": "N-Central"
+        "product": "N-central"
     },
     "CVE-2025-8088": {
         "inKEV": true,
@@ -12705,7 +12723,7 @@
         "knownRansomwareCampaignUse": "Unknown",
         "requiredAction": "Apply updates per vendor instructions.",
         "vendorProject": "Cisco",
-        "product": "IOS software"
+        "product": "IOS Software"
     },
     "CVE-2017-6743": {
         "inKEV": true,
@@ -12858,7 +12876,7 @@
         "knownRansomwareCampaignUse": "Unknown",
         "requiredAction": "Apply updates per vendor instructions.",
         "vendorProject": "Cisco",
-        "product": "IOS software"
+        "product": "IOS Software"
     },
     "CVE-2017-11826": {
         "inKEV": true,
@@ -13605,7 +13623,7 @@
         "knownRansomwareCampaignUse": "Known",
         "requiredAction": "Apply updates per vendor instructions.",
         "vendorProject": "SonicWall",
-        "product": "SMA 100 Appliances"
+        "product": "SMA100 Appliances"
     },
     "CVE-2020-5722": {
         "inKEV": true,
@@ -14874,7 +14892,7 @@
         "knownRansomwareCampaignUse": "Known",
         "requiredAction": "Apply updates per vendor instructions.",
         "vendorProject": "Drupal",
-        "product": "Drupal Core"
+        "product": "Drupal core"
     },
     "CVE-2021-22205": {
         "inKEV": true,
