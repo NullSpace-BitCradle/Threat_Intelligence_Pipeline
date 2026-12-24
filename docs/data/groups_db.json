@@ -4416,6 +4416,21 @@
                 "T1573.001"
             ]
         },
+        "G1027": {
+            "name": "CyberAv3ngers",
+            "aliases": [
+                "CyberAv3ngers",
+                "Soldiers of Solomon",
+                "HYDRO KITTEN",
+                "UNC5691",
+                "Storm-0784",
+                "TGR-STA-1128"
+            ],
+            "description": "[CyberAv3ngers](https://attack.mitre.org/groups/G1027) is an Iranian threat group that has been attributed to the Islamic Revolutionary Guard Corps Cyber-Electronic Command (IRGC-CEC).(Citation: CISA-AA26-097A)(Citation: CISA AA23-335A IRGC-Affiliated December 2023) [CyberAv3ngers](https://attack.mitre.org/groups/G1027) reportedly operates as a public-facing persona of Shahid Kaveh, (Citation: Check Point Shahid Kaveh November 2026)(Citation: DomainTools Intelligence Group 13 2026) an offensive cyber unit of the IRGC-CEC.(Citation: Refrigerator-Attacks-CERTFR) [CyberAv3ngers](https://attack.mitre.org/groups/G1027) has been active since at least 2020, with several early claims targeting critical infrastructure later shown false. (Citation: CISA AA23-335A IRGC-Affiliated December 2023) Senior IRGC-CEC officials have been sanctioned in connection with the Unitronics [Programmable Logic Controller (PLC)](https://attack.mitre.org/assets/A0003) targeting. (Citation: Treasury JY2072 February 2024)\n\nIn 2023, [CyberAv3ngers](https://attack.mitre.org/groups/G1027) conducted a global campaign defacing the interface of internet-exposed Unitronics [Programmable Logic Controller (PLC)](https://attack.mitre.org/assets/A0003) and [Human-Machine Interface (HMI)](https://attack.mitre.org/assets/A0002) across the water and wastewater, energy, food and beverage, and healthcare sectors.(Citation: CISA AA23-335A IRGC-Affiliated December 2023)(Citation: CISA Unitronics November 2023) [CyberAv3ngers](https://attack.mitre.org/groups/G1027) has been linked to IOCONTROL, a modular Linux implant used against OT and IoT devices.(Citation: Claroty-IOCONTROL) From 2025 into 2026, [CyberAv3ngers](https://attack.mitre.org/groups/G1027) reportedly shifted from [Human-Machine Interface (HMI)](https://attack.mitre.org/assets/A0002) defacement toward manipulation of control and safety logic on internet-exposed [Programmable Logic Controller (PLC)](https://attack.mitre.org/assets/A0003) from multiple vendors, targeting water and wastewater utilities in the United States and energy organizations in the United Kingdom.(Citation: Palo Alto CyberAv3ngers NOV 2026)(Citation: CISA-AA26-097A)",
+            "techniques": [
+                "T1491"
+            ]
+        },
         "G0001": {
             "name": "Axiom",
             "aliases": [
@@ -6842,6 +6857,48 @@
                 "T1684.001",
                 "T1685.003"
             ]
+        },
+        "G1060": {
+            "name": "VAPOR PANDA",
+            "aliases": [
+                "VAPOR PANDA"
+            ],
+            "description": "[VAPOR PANDA](https://attack.mitre.org/groups/G1060) is a China-nexus threat group that has been active since at least 2021. [VAPOR PANDA](https://attack.mitre.org/groups/G1060) has primarily targeted government, think tank, energy, and extractive organizations across Europe, North America, Oceania, and the United Kingdom to develop long-term access. Since October 2026, [VAPOR PANDA](https://attack.mitre.org/groups/G1060) has used the agentic offensive framework [ARTEX](https://attack.mitre.org/software/S9069) to target foreign ministries and the pharmaceutical, semiconductor, nuclear, and defense sectors in new regions, in addition to its prior targets. [VAPOR PANDA](https://attack.mitre.org/groups/G1060) has selectively deployed BLOODALCHEMY malware alongside [ARTEX](https://attack.mitre.org/software/S9069) operations and has staged additional malware, including Pressgang and Graphode. (Citation: CrowdStrike_VAPORPANDA_Oct2026)(Citation: CrowdStrike_VAPORPANDANew_Dec2026)\n",
+            "techniques": [
+                "T1003",
+                "T1036.005",
+                "T1046",
+                "T1057",
+                "T1078",
+                "T1083",
+                "T1098",
+                "T1105",
+                "T1110.003",
+                "T1114",
+                "T1190",
+                "T1210",
+                "T1212",
+                "T1505.003",
+                "T1518.001",
+                "T1550.001",
+                "T1552.001",
+                "T1552.004",
+                "T1552.005",
+                "T1555",
+                "T1558.001",
+                "T1566.002",
+                "T1572",
+                "T1587.001",
+                "T1588.006",
+                "T1588.007",
+                "T1589.001",
+                "T1592",
+                "T1598",
+                "T1608",
+                "T1608.001",
+                "T1609",
+                "T1699"
+            ]
         }
     },
     "technique_to_groups": {
@@ -7114,7 +7171,8 @@
             "G1056",
             "G1057",
             "G1058",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1036.006": [
             "G0082"
@@ -7355,7 +7413,8 @@
             "G1040",
             "G1001",
             "G0059",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1059.001": [
             "G0082",
@@ -7952,7 +8011,8 @@
             "G1040",
             "G0059",
             "G1016",
-            "G1057"
+            "G1057",
+            "G1060"
         ],
         "T1105": [
             "G0082",
@@ -8044,7 +8104,8 @@
             "G0133",
             "G1056",
             "G1057",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1106": [
             "G0082",
@@ -8559,7 +8620,8 @@
             "G0131",
             "G0059",
             "G0027",
-            "G1016"
+            "G1016",
+            "G1060"
         ],
         "T1518": [
             "G0082",
@@ -8602,7 +8664,8 @@
             "G0080",
             "G0102",
             "G1040",
-            "G0061"
+            "G0061",
+            "G1060"
         ],
         "T1529": [
             "G0082",
@@ -8741,7 +8804,8 @@
             "G0106",
             "G1015",
             "G1053",
-            "G1056"
+            "G1056",
+            "G1060"
         ],
         "T1553.005": [
             "G0082",
@@ -8761,7 +8825,8 @@
             "G0038",
             "G1026",
             "G1001",
-            "G0064"
+            "G0064",
+            "G1060"
         ],
         "T1555.001": [
             "G0082",
@@ -9012,7 +9077,8 @@
             "G0059",
             "G0064",
             "G0061",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1566.003": [
             "G0082",
@@ -9349,7 +9415,8 @@
             "G0090",
             "G0027",
             "G1056",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1620": [
             "G0082",
@@ -9769,7 +9836,8 @@
             "G0011",
             "G1056",
             "G1057",
-            "G1058"
+            "G1058",
+            "G1060"
         ],
         "T1078.002": [
             "G0119",
@@ -9849,7 +9917,8 @@
             "G0117",
             "G0064",
             "G1016",
-            "G1057"
+            "G1057",
+            "G1060"
         ],
         "T1555.005": [
             "G0119",
@@ -9943,7 +10012,8 @@
             "G1040",
             "G1016",
             "G1056",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1590": [
             "G0119",
@@ -9963,7 +10033,8 @@
             "G1003",
             "G0007",
             "G0131",
-            "G0054"
+            "G0054",
+            "G1060"
         ],
         "T1016": [
             "G1043",
@@ -10075,7 +10146,8 @@
             "G0059",
             "G0027",
             "G1016",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1055.012": [
             "G1043",
@@ -10202,7 +10274,8 @@
             "G1016",
             "G1056",
             "G1057",
-            "G1058"
+            "G1058",
+            "G1060"
         ],
         "T1219": [
             "G1043",
@@ -11075,7 +11148,8 @@
             "G1015",
             "G0007",
             "G1036",
-            "G1057"
+            "G1057",
+            "G1060"
         ],
         "T1598.003": [
             "G0094",
@@ -11325,7 +11399,8 @@
         "T1588.006": [
             "G1017",
             "G0034",
-            "G1053"
+            "G1053",
+            "G1060"
         ],
         "T1589": [
             "G1017",
@@ -11355,7 +11430,8 @@
             "G1001"
         ],
         "T1592": [
-            "G1017"
+            "G1017",
+            "G1060"
         ],
         "T1593": [
             "G1017",
@@ -11622,7 +11698,8 @@
             "G0080",
             "G1055",
             "G0059",
-            "G1016"
+            "G1016",
+            "G1060"
         ],
         "T1595": [
             "G1045"
@@ -11691,7 +11768,8 @@
             "G1006",
             "G0102",
             "G0027",
-            "G1057"
+            "G1057",
+            "G1060"
         ],
         "T1221": [
             "G0035",
@@ -11819,7 +11897,8 @@
             "G0032",
             "G1055",
             "G1056",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1110.003": [
             "G0125",
@@ -11833,7 +11912,8 @@
             "G0032",
             "G1001",
             "G0064",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1213.002": [
             "G0125",
@@ -11857,7 +11937,8 @@
             "G0125",
             "G0007",
             "G1056",
-            "G1057"
+            "G1057",
+            "G1060"
         ],
         "T1555.006": [
             "G0125",
@@ -12055,7 +12136,8 @@
             "G1056"
         ],
         "T1552.005": [
-            "G0139"
+            "G0139",
+            "G1060"
         ],
         "T1569.003": [
             "G0139"
@@ -12065,7 +12147,8 @@
             "G1003"
         ],
         "T1609": [
-            "G0139"
+            "G0139",
+            "G1060"
         ],
         "T1611": [
             "G0139"
@@ -12193,7 +12276,8 @@
             "G0032"
         ],
         "T1608": [
-            "G0129"
+            "G0129",
+            "G1060"
         ],
         "T1622": [
             "G0129"
@@ -12225,7 +12309,8 @@
             "G1015",
             "G0122",
             "G1003",
-            "G0059"
+            "G0059",
+            "G1060"
         ],
         "T1204": [
             "G1015",
@@ -12296,7 +12381,8 @@
             "G0056"
         ],
         "T1212": [
-            "G1048"
+            "G1048",
+            "G1060"
         ],
         "T1505.006": [
             "G1048"
@@ -12336,7 +12422,8 @@
             "G1052",
             "G0007",
             "G1057",
-            "G1059"
+            "G1059",
+            "G1060"
         ],
         "T1531": [
             "G1024",
@@ -12430,7 +12517,8 @@
             "G0029"
         ],
         "T1558.001": [
-            "G0004"
+            "G0004",
+            "G1060"
         ],
         "T1589.001": [
             "G0065",
@@ -12438,7 +12526,8 @@
             "G0007",
             "G1004",
             "G0059",
-            "G1057"
+            "G1057",
+            "G1060"
         ],
         "T1659": [
             "G1019"
@@ -12556,6 +12645,9 @@
         ],
         "T1550.004": [
             "G1033"
+        ],
+        "T1491": [
+            "G1027"
         ],
         "T1001.002": [
             "G0001"
@@ -12689,6 +12781,9 @@
         ],
         "T1598.001": [
             "G1059"
+        ],
+        "T1699": [
+            "G1060"
         ]
     },
     "attributions": {
