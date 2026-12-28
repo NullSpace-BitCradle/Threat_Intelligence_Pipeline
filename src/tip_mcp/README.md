@@ -194,7 +194,7 @@ cd Threat_Intelligence_Pipeline
 pip install -r requirements-mcp.txt
 ```
 
-`requirements-mcp.txt` pins `mcp==2.3.0`. The server uses the 2.x API
+`requirements-mcp.txt` pins `mcp==2.4.0`. The server uses the 2.x API
 (`mcp.server.mcpserver.MCPServer`, the renamed FastMCP); it does not import
 on mcp 1.x.
 
